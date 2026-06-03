@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Trading Ceklis - Rulzmithaiger</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; overflow: hidden; position: fixed; top: 0; left: 0; right: 0; bottom: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(145deg, #b3e5fc 0%, #81d4fa 100%); }
+
+    .pages-container { position: relative; width: 100%; height: 100vh; }
+    .page { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; opacity: 0; visibility: hidden; overflow: hidden; transition: opacity 0.8s cubic-bezier(0.2,0.9,0.4,1.1), visibility 0.8s; }
+    .page.active { opacity: 1; visibility: visible; position: relative; z-index: 2; }
+
+    .global-rulz { position: fixed; top: 8px; right: 8px; background: rgba(0,0,0,0.55); backdrop-filter: blur(12px); padding: 4px 12px; border-radius: 30px; font-weight: bold; color: white; z-index: 10000; font-size: 0.7rem; pointer-events: none; transition: right 0.2s ease; }
+    .page1-only { transition: opacity 0.3s; z-index: 10000; }
+    .page1-only.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .wallpaper-btn { position: fixed; top: 45px; right: 8px; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); padding: 4px 10px; border-radius: 25px; color: white; font-size: 0.65rem; font-weight: bold; cursor: pointer; border: none; }
+    .about-btn { position: fixed; top: 8px; left: 8px; background: #2c3e50dd; backdrop-filter: blur(8px); padding: 4px 12px; border-radius: 25px; color: white; border: none; font-weight: bold; cursor: pointer; font-size: 0.7rem; }
+    .credit-footer { position: fixed; bottom: 8px; left: 8px; font-size: 0.6rem; color: #1a2a3f; background: rgba(255,255,240,0.8); backdrop-filter: blur(4px); padding: 3px 8px; border-radius: 16px; pointer-events: none; }
+
+    #page1 { display: flex; align-items: center; justify-content: center; }
+    .card-solid { background: rgba(255,255,255,0.85); backdrop-filter: blur(8px); border-radius: 28px; padding: 1.5rem; max-width: 500px; width: 85%; text-align: center; }
+    .title-center { font-size: 2rem; font-weight: 800; margin-bottom: 1.5rem; color: #0a2f44; }
+    .tombol-masuk { display: block; width: 180px; margin: 0 auto; padding: 12px 0; background: #ff9800; border: none; border-radius: 50px; font-weight: bold; font-size: 1.1rem; cursor: pointer; box-shadow: 0 4px 0 #b45f06; }
+    .tombol-masuk:active { transform: translateY(2px); }
+
+    #page2,#page3,#page4,#page5,#page6,#page7 { display: flex; flex-direction: column; }
+    .card-full { background: rgba(255,255,255,0.2); backdrop-filter: blur(12px); width: 100%; height: 100vh; overflow-y: auto; padding: 1rem; }
+
+    label { font-weight: 600; color: #1f3b4c; display: block; margin-top: 1rem; margin-bottom: 0.3rem; }
+    input[type="text"],input[type="number"],input[type="date"],input[type="time"],textarea,select { width: 100%; padding: 8px 12px; border-radius: 20px; border: 1px solid rgba(0,0,0,0.2); background: rgba(255,255,255,0.9); font-family: inherit; font-size: 0.95rem; }
+
+    .pair-group { display: flex; gap: 10px; align-items: center; }
+    .pair-group input { flex: 1; }
+
+    /* TREND */
+    .trend-group { display: flex; gap: 8px; margin: 8px 0; width: 100%; }
+    .trend-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 14px 6px; background: rgba(255,255,255,0.85); border: 2px solid transparent; border-radius: 20px; cursor: pointer; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); font-size: 0.85rem; font-weight: 700; color: #1f3b4c; }
+    .trend-btn .trend-icon { font-size: 1.8rem; line-height: 1; }
+    .trend-btn input[type="radio"] { display: none; width: 0; height: 0; }
+    .trend-btn.selected-up { background: linear-gradient(135deg,#e8f5e9,#c8e6c9); border-color: #2e7d32; transform: scale(1.04); box-shadow: 0 4px 16px rgba(46,125,50,0.25); color: #1b5e20; }
+    .trend-btn.selected-down { background: linear-gradient(135deg,#ffebee,#ffcdd2); border-color: #c62828; transform: scale(1.04); box-shadow: 0 4px 16px rgba(198,40,40,0.25); color: #b71c1c; }
+    .trend-btn.selected-sideways { background: linear-gradient(135deg,#e3f2fd,#bbdefb); border-color: #1565c0; transform: scale(1.04); box-shadow: 0 4px 16px rgba(21,101,192,0.25); color: #0d47a1; }
+
+    /* CHECKBOX */
+    .field-with-check { display: flex; align-items: center; gap: 10px; margin-top: 0.3rem; }
+    .field-with-check input[type="date"],.field-with-check input[type="time"] { flex: 1; margin: 0; }
+    .fancy-check { position: relative; width: 36px; height: 36px; flex-shrink: 0; cursor: pointer; }
+    .fancy-check input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .fancy-check .checkmark { position: absolute; top: 0; left: 0; width: 36px; height: 36px; background: rgba(255,255,255,0.85); border: 2px solid rgba(0,0,0,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 2px 8px rgba(0,0,0,0.1); color: white; font-weight: bold; font-size: 0rem; }
+    .fancy-check input:checked ~ .checkmark { background: linear-gradient(135deg,#00c853,#00897b); border-color: #00897b; transform: scale(1.15); box-shadow: 0 4px 16px rgba(0,200,83,0.4); }
+    .fancy-check .checkmark::after { content: '✓'; color: white; font-weight: bold; font-size: 0rem; transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1); }
+    .fancy-check input:checked ~ .checkmark::after { font-size: 1.3rem; }
+
+    /* PILLS */
+    .konfirmasi-label { font-weight: 600; color: #1f3b4c; margin-top: 1rem; margin-bottom: 0.5rem; display: block; }
+    .konfirmasi-pills { display: flex; flex-direction: column; gap: 8px; }
+    .konfirmasi-pill { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.85); border-radius: 20px; padding: 10px 14px; cursor: pointer; border: 2px solid transparent; transition: all 0.3s ease; }
+    .konfirmasi-pill.selected { background: rgba(180,180,180,0.85); border-color: #888; transform: scale(0.98); }
+    .konfirmasi-pill .pill-text { flex: 1; font-weight: 600; color: #1f3b4c; font-size: 0.95rem; }
+    .konfirmasi-pill.selected .pill-text { color: #444; }
+    .pill-check-icon { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.15); background: white; display: flex; align-items: center; justify-content: center; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); flex-shrink: 0; font-size: 0.9rem; color: transparent; }
+    .konfirmasi-pill.selected .pill-check-icon { background: #555; border-color: #333; color: white; transform: scale(1.2); }
+    .no-kondisi-msg { font-size: 0.8rem; color: #888; padding: 8px 12px; background: rgba(255,255,255,0.5); border-radius: 16px; text-align: center; }
+
+    /* KONDISI */
+    .kondisi-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .kondisi-item { display: flex; align-items: center; gap: 8px; }
+    .kondisi-item input { flex: 1; margin: 0; }
+    .btn-hapus-kondisi { background: #e74c3c; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; }
+    .btn-hapus-kondisi:active { transform: scale(0.9); }
+    .btn-tambah-kondisi { background: #00897b; color: white; border: none; border-radius: 25px; padding: 8px 18px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 0.9rem; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+    .btn-tambah-kondisi:active { transform: scale(0.97); }
+
+    .row-buttons { display: flex; justify-content: space-between; margin-top: 1.5rem; gap: 12px; }
+    .btn-primary,.btn-secondary { padding: 8px 16px; border-radius: 35px; cursor: pointer; border: none; font-weight: bold; }
+    .btn-primary { background: #00897b; color: white; }
+    .btn-secondary { background: #2c3e66; color: white; }
+    .btn-check-entry { background: #e67e22; color: white; padding: 10px; border-radius: 40px; border: none; font-weight: bold; cursor: pointer; margin-top: 1rem; width: 100%; }
+    .message-area { background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); color: white; padding: 10px; border-radius: 20px; margin-top: 1rem; text-align: center; font-size: 0.8rem; white-space: pre-line; }
+    .info-text { font-size: 0.7rem; color: #c0392b; margin-top: 4px; background: rgba(255,255,255,0.6); display: inline-block; padding: 2px 6px; border-radius: 12px; }
+    #wallpaperInput { display: none; }
+  </style>
+  <style>
+    /* GEAR & DRAWER */
+    .gear-nav { position: fixed; top: 8px; right: 8px; background: rgba(0,0,0,0.6); backdrop-filter: blur(12px); width: 32px; height: 32px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; z-index: 10001; transition: all 0.2s ease; border: 1px solid rgba(255,255,255,0.3); color: white; }
+    .gear-nav:hover { transform: rotate(25deg) scale(1.05); background: #ff9800; }
+    .drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.3); backdrop-filter: blur(3px); z-index: 20000; visibility: hidden; opacity: 0; transition: visibility 0.2s, opacity 0.2s ease; }
+    .drawer-overlay.active { visibility: visible; opacity: 1; }
+    .drawer { position: fixed; top: 0; right: 0; width: 260px; max-width: 80vw; height: 100%; background: white; box-shadow: -8px 0 30px rgba(0,0,0,0.25); z-index: 20001; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2,0.9,0.4,1.1); display: flex; flex-direction: column; padding: 1.5rem 1.2rem; border-radius: 28px 0 0 28px; }
+    .drawer.active { transform: translateX(0); }
+    .drawer-header { font-size: 1.2rem; font-weight: 700; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 2px solid #eef2ff; padding-bottom: 0.7rem; color: #1E3C72; }
+    .drawer-menu { display: flex; flex-direction: column; gap: 1rem; }
+    .drawer-btn { background: #f1f5f9; border: none; padding: 0.8rem; border-radius: 2rem; font-weight: 600; font-size: 1rem; text-align: center; transition: all 0.2s; cursor: pointer; color: #0f2b4f; }
+    .drawer-btn:hover { background: #1E3C72; color: white; transform: translateX(-5px); }
+    .close-drawer-hint { margin-top: auto; font-size: 0.65rem; text-align: center; color: #94a3b8; padding-top: 2rem; }
+
+    /* KALKULATOR */
+    .kalc-section { background: rgba(255,255,255,0.18); border-radius: 20px; padding: 1rem; margin-top: 1rem; }
+    .kalc-result-box { background: rgba(0,0,0,0.75); backdrop-filter: blur(10px); border-radius: 20px; padding: 1rem 1.2rem; margin-top: 1.2rem; color: white; display: none; }
+    .kalc-result-box.show { display: block; }
+    .kalc-result-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.9rem; }
+    .kalc-result-row:last-child { margin-bottom: 0; }
+    .kalc-label { color: #aee; font-weight: 600; }
+    .kalc-values { display: flex; gap: 10px; align-items: center; }
+    .kalc-idr { background: #e67e22; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 0.85rem; }
+    .kalc-usd { background: #27ae60; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 0.85rem; }
+    .kalc-sign-profit { color: #2ecc71; }
+    .kalc-sign-loss { color: #e74c3c; }
+    .btn-kalc { background: #1565c0; color: white; padding: 11px; border-radius: 40px; border: none; font-weight: bold; cursor: pointer; margin-top: 1rem; width: 100%; font-size: 1rem; }
+    .btn-kalc-reset { background: #555; color: white; padding: 9px; border-radius: 40px; border: none; font-weight: bold; cursor: pointer; margin-top: 0.5rem; width: 100%; font-size: 0.9rem; }
+    .kurs-row { display: flex; gap: 8px; align-items: center; margin-top: 0.3rem; }
+    .kurs-row input { flex: 1; }
+    .kurs-row span { font-size: 0.8rem; color: #1f3b4c; font-weight: 600; white-space: nowrap; }
+
+    /* NEWS PAGE */
+    .news-section { background: rgba(255,255,255,0.85); border-radius: 20px; padding: 1rem; margin-bottom: 1rem; }
+    .news-section-title { font-size: 0.9rem; font-weight: 700; color: #1565c0; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 6px; }
+    .news-widget-wrap { width: 100%; border-radius: 12px; overflow: hidden; background: white; }
+    .news-widget-wrap iframe { width: 100%; border: none; display: block; }
+
+    /* SHORTCUT BUTTONS */
+    .shortcut-btns { display: flex; flex-direction: column; gap: 8px; }
+    .shortcut-btn { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 20px; border: none; font-weight: bold; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; color: white; }
+    .shortcut-btn:active { transform: scale(0.97); }
+    .shortcut-btn.myfxbook { background: linear-gradient(135deg,#1a6b3a,#27ae60); }
+    .shortcut-btn.myfxbook-news { background: linear-gradient(135deg,#145a32,#1e8449); }
+    .shortcut-btn.mql5 { background: linear-gradient(135deg,#1a3a6b,#2980b9); }
+    .shortcut-btn.investing { background: linear-gradient(135deg,#7b1a1a,#e74c3c); }
+
+    /* SENTIMENT */
+    .sentiment-item { background: white; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+    .sentiment-pair { font-weight: 700; font-size: 0.9rem; color: #1f3b4c; margin-bottom: 6px; }
+    .sentiment-row { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
+    .bull-pct { color: #2e7d32; font-weight: 700; }
+    .bear-pct { color: #c62828; font-weight: 700; }
+    .sentiment-bar { width: 100%; height: 8px; background: #ffcdd2; border-radius: 10px; overflow: hidden; }
+    .sentiment-bar-fill { height: 100%; background: #4caf50; border-radius: 10px; transition: width 0.5s ease; }
+
+    /* FOREX PRICES */
+    .forex-tf-btns { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .forex-tf-btn { padding: 5px 12px; border-radius: 20px; border: 2px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); font-weight: 700; font-size: 0.75rem; cursor: pointer; transition: all 0.2s; color: #1f3b4c; }
+    .forex-tf-btn.active { background: #1565c0; color: white; border-color: #1565c0; }
+    .forex-price-list { display: flex; flex-direction: column; gap: 6px; }
+    .forex-price-item { background: white; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .forex-price-pair { font-weight: 700; font-size: 0.9rem; color: #1f3b4c; }
+    .forex-price-right { text-align: right; }
+    .forex-price-val { font-weight: 800; font-size: 1rem; }
+    .forex-price-val.up { color: #2e7d32; }
+    .forex-price-val.down { color: #c62828; }
+    .forex-price-pip { font-size: 0.7rem; color: #888; margin-top: 2px; }
+    .forex-pip-bar { width: 80px; height: 6px; background: #eee; border-radius: 10px; overflow: hidden; margin-top: 4px; margin-left: auto; }
+    .forex-pip-fill { height: 100%; border-radius: 10px; }
+    .forex-pip-fill.up { background: #4caf50; }
+    .forex-pip-fill.down { background: #e53935; }
+
+    /* BMT */
+    .bmt-header { text-align: center; font-size: 1rem; font-weight: 800; color: #0a2f44; padding: 0.5rem; background: rgba(255,255,255,0.5); border-radius: 16px; margin-bottom: 0.5rem; }
+    .btn-to-dashboard { background: linear-gradient(135deg,#1565c0,#0d47a1); color: white; border: none; padding: 10px 20px; border-radius: 25px; font-weight: bold; cursor: pointer; width: 100%; margin-bottom: 0.8rem; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(21,101,192,0.3); transition: all 0.2s; }
+    .btn-to-dashboard:active { transform: scale(0.97); }
+    .bmt-controls { display: flex; gap: 8px; margin-bottom: 0.8rem; flex-wrap: wrap; }
+    .bmt-controls button { padding: 7px 14px; border-radius: 20px; border: none; font-weight: bold; cursor: pointer; font-size: 0.8rem; transition: all 0.2s; }
+    .btn-tambah-baris { background: #00897b; color: white; }
+    .btn-hapus-baris { background: #e74c3c; color: white; }
+    .btn-simpan-bmt { background: #1565c0; color: white; }
+    .bmt-meta { background: rgba(255,255,255,0.9); border-radius: 16px; padding: 10px; margin-bottom: 10px; }
+    .bmt-meta-title { text-align: center; font-weight: 800; font-size: 0.9rem; color: #1565c0; margin-bottom: 8px; border-bottom: 1px solid #ddd; padding-bottom: 6px; }
+    .bmt-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .bmt-meta-item { display: flex; flex-direction: column; gap: 2px; }
+    .bmt-meta-item label { font-size: 0.65rem; color: #888; font-weight: 600; margin: 0; }
+    .bmt-meta-item input,.bmt-meta-item select { font-size: 0.75rem; padding: 4px 8px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.15); background: white; }
+    .bmt-table-wrap { overflow-x: auto; border-radius: 16px; background: rgba(255,255,255,0.9); }
+    .bmt-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; min-width: 1000px; }
+    .bmt-table th { background: #1565c0; color: white; padding: 6px 4px; text-align: center; white-space: nowrap; position: sticky; top: 0; z-index: 2; }
+    .bmt-table td { padding: 3px 2px; border-bottom: 1px solid rgba(0,0,0,0.08); text-align: center; vertical-align: middle; }
+    .bmt-table tr:nth-child(even) td { background: rgba(21,101,192,0.04); }
+    .bmt-table td input,.bmt-table td select { width: 100%; padding: 3px 4px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.15); background: rgba(255,255,255,0.9); font-size: 0.7rem; font-family: inherit; text-align: center; }
+    .bmt-table td.no-col { font-weight: bold; color: #1565c0; width: 28px; }
+    .bmt-table td.alasan-col { min-width: 220px; }
+    .bmt-table td.alasan-col input { min-width: 210px; text-align: left; }
+    .bmt-wr-box { background: rgba(255,255,255,0.7); border-radius: 16px; padding: 10px 14px; margin-top: 0.8rem; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 8px; }
+    .bmt-wr-item { text-align: center; }
+    .bmt-wr-item .wr-val { font-size: 1.2rem; font-weight: 800; color: #1565c0; }
+    .bmt-wr-item .wr-lbl { font-size: 0.65rem; color: #666; }
+
+    /* DASHBOARD */
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+    .dash-card { background: rgba(255,255,255,0.85); border-radius: 18px; padding: 14px; text-align: left; box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+    .dash-card .dash-title { font-size: 0.75rem; font-weight: 700; color: #555; margin-bottom: 4px; }
+    .dash-card .dash-val { font-size: 1.4rem; font-weight: 800; }
+    .dash-card .dash-sub { font-size: 0.65rem; color: #888; margin-top: 2px; }
+    .dash-val.profit { color: #2e7d32; }
+    .dash-val.loss { color: #c62828; }
+    .dash-val.neutral { color: #1565c0; }
+    .chart-mode-btns { display: flex; gap: 8px; margin-bottom: 0.8rem; }
+    .chart-mode-btn { flex: 1; padding: 7px; border-radius: 20px; border: 2px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); font-weight: 700; font-size: 0.75rem; cursor: pointer; transition: all 0.2s; color: #1f3b4c; }
+    .chart-mode-btn.active { background: #1565c0; color: white; border-color: #1565c0; }
+    .chart-container { background: rgba(255,255,255,0.85); border-radius: 18px; padding: 12px; margin-bottom: 1rem; height: 220px; position: relative; }
+    canvas#dashChart { width: 100% !important; height: 100% !important; }
+  </style>
+</head>
+<body>
+  <div class="global-rulz" id="rulzText">Rulzmithaiger</div>
+<button class="wallpaper-btn page1-only" id="wallpaperTrigger">🖼️ Wallpaper</button>
+<input type="file" id="wallpaperInput" accept="image/*">
+<button class="about-btn page1-only" id="aboutBtn">📘 About</button>
+<div class="credit-footer page1-only" id="creditFooter">buatan Syahrul Saputra</div>
+
+<div class="pages-container">
+
+  <!-- PAGE 1 -->
+  <div id="page1" class="page active">
+    <div class="card-solid">
+      <div class="title-center">Trading ceklis</div>
+      <button id="btnMasuk" class="tombol-masuk">Masuk</button>
+    </div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div id="page2" class="page">
+    <div class="card-full">
+      <h3>📌 Pair</h3>
+      <div class="pair-group"><input type="text" id="pairInput" placeholder="Contoh: EUR/USD"></div>
+      <div id="entryWarning" class="info-text"></div>
+      <label>📊 Trend</label>
+      <div class="trend-group">
+        <label class="trend-btn" id="btnUp"><input type="radio" name="trendOption" value="Up trend"><span class="trend-icon">📈</span><span>Up</span></label>
+        <label class="trend-btn" id="btnDown"><input type="radio" name="trendOption" value="Down trend"><span class="trend-icon">📉</span><span>Down</span></label>
+        <label class="trend-btn" id="btnSideways"><input type="radio" name="trendOption" value="Sideways"><span class="trend-icon">↔️</span><span>Sideways</span></label>
+      </div>
+      <label>📅 Tanggal</label>
+      <div class="field-with-check">
+        <input type="date" id="tanggalEntry">
+        <label class="fancy-check"><input type="checkbox" id="checkTanggal"><span class="checkmark"></span></label>
+      </div>
+      <label>⏰ Jam</label>
+      <div class="field-with-check">
+        <input type="time" id="jamEntry">
+        <label class="fancy-check"><input type="checkbox" id="checkJam"><span class="checkmark"></span></label>
+      </div>
+      <span class="konfirmasi-label">📝 Konfirmasi entry</span>
+      <div class="konfirmasi-pills" id="konfirmasiPills">
+        <div class="no-kondisi-msg">⚠️ Belum ada kondisi. Isi dulu di Halaman 3.</div>
+      </div>
+      <label style="margin-top:1rem;">📋 Catatan tambahan</label>
+      <textarea id="catatanEntry" rows="3" placeholder="Tulis catatan atau alasan entry tambahan..."></textarea>
+      <button id="checkEntryBtn" class="btn-check-entry">❓ Apakah boleh entry?</button>
+      <div id="entryResultMessage" class="message-area" style="display:none;"></div>
+      <div class="row-buttons">
+        <button id="saveAllDataBtn" class="btn-primary">💾 Simpan</button>
+        <button id="resetTradingBtn" class="btn-secondary">🔄 Trading Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div id="page3" class="page">
+    <div class="card-full">
+      <h3>📖 Nama metode</h3>
+      <textarea id="metodeText" rows="2" placeholder="Nama metode..."></textarea>
+      <label>✅ Kondisi sah</label>
+      <div class="kondisi-list" id="kondisiList"></div>
+      <button class="btn-tambah-kondisi" id="btnTambahKondisi">➕ Tambah Kondisi</button>
+      <div class="info-text" style="margin-top:10px;">* Konfirmasi entry harus cocok dengan salah satu kondisi di atas untuk valid.</div>
+      <div class="row-buttons">
+        <button id="saveAllDataPage3" class="btn-primary">💾 Simpan</button>
+        <button id="resetTradingPage3" class="btn-secondary">🔄 Trading Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4 - KALKULATOR -->
+  <div id="page4" class="page">
+    <div class="card-full">
+      <h3>🧮 Kalkulator Forex</h3>
+      <div class="kalc-section">
+        <label>💱 Pilih Pair</label>
+        <select id="kalcPair">
+          <option value="EURUSD">EUR/USD</option>
+          <option value="GBPUSD">GBP/USD</option>
+          <option value="AUDUSD">AUD/USD</option>
+          <option value="NZDUSD">NZD/USD</option>
+          <option value="USDCAD">USD/CAD</option>
+          <option value="USDCHF">USD/CHF</option>
+          <option value="USDJPY">USD/JPY</option>
+          <option value="EURJPY">EUR/JPY</option>
+          <option value="GBPJPY">GBP/JPY</option>
+          <option value="AUDJPY">AUD/JPY</option>
+          <option value="CADJPY">CAD/JPY</option>
+          <option value="CHFJPY">CHF/JPY</option>
+        </select>
+        <label>📦 Lot Size</label>
+        <input type="number" id="kalcLot" placeholder="Contoh: 0.01" step="0.01" min="0.01">
+        <label>🎯 Harga Entry</label>
+        <input type="number" id="kalcEntry" placeholder="Contoh: 1.08500" step="0.00001">
+        <label>🏁 Harga Exit (TP/SL)</label>
+        <input type="number" id="kalcExit" placeholder="Contoh: 1.09000" step="0.00001">
+        <label>💰 Kurs IDR/USD</label>
+        <div class="kurs-row">
+          <span>1 USD =</span>
+          <input type="number" id="kalcKurs" placeholder="16200" value="16200" min="1">
+          <span>IDR</span>
+        </div>
+      </div>
+      <button class="btn-kalc" id="btnHitungKalc">🔢 Hitung Profit / Loss</button>
+      <button class="btn-kalc-reset" id="btnResetKalc">🔄 Reset</button>
+      <div class="kalc-result-box" id="kalcResultBox">
+        <div class="kalc-result-row"><span class="kalc-label">Pair</span><span id="resKalcPair">-</span></div>
+        <div class="kalc-result-row"><span class="kalc-label">Pip</span><span id="resKalcPip">-</span></div>
+        <div class="kalc-result-row"><span class="kalc-label">Hasil</span><div class="kalc-values"><span class="kalc-idr" id="resKalcIDR">-</span><span class="kalc-usd" id="resKalcUSD">-</span></div></div>
+        <div class="kalc-result-row" style="margin-top:0.5rem;"><span class="kalc-label">Status</span><span id="resKalcStatus" style="font-weight:bold;">-</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 5 - NEWS -->
+  <div id="page5" class="page">
+    <div class="card-full">
+      <h3 style="margin-bottom:0.8rem;">📰 News & Market Info</h3>
+
+      <!-- FOREX LIVE PRICES -->
+      <div class="news-section">
+        <div class="news-section-title">💹 Harga Forex Live</div>
+        <div class="forex-tf-btns">
+          <button class="forex-tf-btn active" data-tf="1">1H</button>
+          <button class="forex-tf-btn" data-tf="4">4H</button>
+          <button class="forex-tf-btn" data-tf="D">1D</button>
+          <button class="forex-tf-btn" data-tf="W">1W</button>
+        </div>
+        <div class="news-widget-wrap">
+          <iframe id="tvTickerWidget"
+            src="https://www.tradingview.com/embed-widget/market-overview/?locale=en#%7B%22colorTheme%22%3A%22light%22%2C%22dateRange%22%3A%221H%22%2C%22showChart%22%3Atrue%2C%22largeChartUrl%22%3A%22%22%2C%22isTransparent%22%3Atrue%2C%22showSymbolLogo%22%3Atrue%2C%22showFloatingTooltip%22%3Atrue%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22400%22%2C%22tabs%22%3A%5B%7B%22title%22%3A%22Forex%22%2C%22symbols%22%3A%5B%7B%22s%22%3A%22FX%3AEURUSD%22%7D%2C%7B%22s%22%3A%22FX%3AGBPUSD%22%7D%2C%7B%22s%22%3A%22FX%3AUSDJPY%22%7D%2C%7B%22s%22%3A%22FX%3AGBPJPY%22%7D%2C%7B%22s%22%3A%22FX%3AUSDCAD%22%7D%2C%7B%22s%22%3A%22FX%3AEURAUD%22%7D%2C%7B%22s%22%3A%22FX%3AAUDUSD%22%7D%2C%7B%22s%22%3A%22FX%3AUSDCHF%22%7D%2C%7B%22s%22%3A%22FX%3AEURJPY%22%7D%2C%7B%22s%22%3A%22FX%3AAUDJPY%22%7D%5D%7D%5D%7D"
+            height="400" loading="lazy">
+          </iframe>
+        </div>
+      </div>
+
+      <!-- SENTIMENT -->
+      <div class="news-section">
+        <div class="news-section-title">📊 Market Sentiment</div>
+        <div id="sentimentList"></div>
+      </div>
+
+      <!-- TRADINGVIEW CALENDAR -->
+      <div class="news-section">
+        <div class="news-section-title">📅 TradingView Economic Calendar</div>
+        <div class="news-widget-wrap">
+          <iframe src="https://www.tradingview.com/embed-widget/events/?locale=en#%7B%22colorTheme%22%3A%22light%22%2C%22isTransparent%22%3Atrue%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22450%22%2C%22importanceFilter%22%3A%22-1%2C0%2C1%22%2C%22currencyFilter%22%3A%22USD%2CEUR%2CGBP%2CJPY%2CAUD%2CCAD%2CCHF%2CNZD%22%7D" height="450" loading="lazy"></iframe>
+        </div>
+      </div>
+
+      <!-- INVESTING.COM -->
+      <div class="news-section">
+        <div class="news-section-title">📅 Investing.com Economic Calendar</div>
+        <div class="news-widget-wrap">
+          <iframe src="https://sslecal2.investing.com?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&features=datepicker,timezone&countries=25,32,6,37,72,22,17,39,14,10,35&calType=week&timeZone=18&lang=1" height="450" loading="lazy"></iframe>
+        </div>
+      </div>
+
+      <!-- TRADINGVIEW FOREX HEAT MAP -->
+      <div class="news-section">
+        <div class="news-section-title">🗺️ Forex Heat Map</div>
+        <div class="news-widget-wrap">
+          <iframe src="https://www.tradingview.com/embed-widget/forex-heat-map/?locale=en#%7B%22colorTheme%22%3A%22light%22%2C%22isTransparent%22%3Atrue%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22400%22%7D" height="400" loading="lazy"></iframe>
+        </div>
+      </div>
+
+      <!-- SHORTCUT BUTTONS -->
+      <div class="news-section">
+        <div class="news-section-title">🔗 Link Eksternal</div>
+        <div class="shortcut-btns">
+          <button class="shortcut-btn myfxbook" onclick="window.open('https://www.myfxbook.com/community/outlook','_blank')">
+            📊 Myfxbook Community Outlook
+          </button>
+          <button class="shortcut-btn myfxbook-news" onclick="window.open('https://www.myfxbook.com/forex-market/news','_blank')">
+            📰 Myfxbook Forex News
+          </button>
+          <button class="shortcut-btn mql5" onclick="window.open('https://www.mql5.com/en/economic-calendar','_blank')">
+            📅 MQL5 Economic Calendar
+          </button>
+          <button class="shortcut-btn investing" onclick="window.open('https://www.investing.com/economic-calendar/','_blank')">
+            📅 Investing.com Calendar
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PAGE 6 - BMT TABLE -->
+  <div id="page6" class="page">
+    <div class="card-full">
+      <div class="bmt-header">📊 Backtest Metode Trading (BMT)</div>
+      <button class="btn-to-dashboard" id="btnToDashboard">📈 Lihat Dashboard Statistik</button>
+      <div class="bmt-meta">
+        <div class="bmt-meta-title">⚙️ Informasi Metode</div>
+        <div class="bmt-meta-grid">
+          <div class="bmt-meta-item"><label>Nama Metode</label><input type="text" id="bmtNamaMetode" placeholder="Border level Method"></div>
+          <div class="bmt-meta-item"><label>Modal Awal</label><input type="text" id="bmtModalAwal" placeholder="500.000 IDR"></div>
+          <div class="bmt-meta-item"><label>Time Frame</label><input type="text" id="bmtTimeFrame" placeholder="H4, H1, M15, M5"></div>
+          <div class="bmt-meta-item"><label>Pair Diperdagangkan</label><input type="text" id="bmtPairList" placeholder="EUR/USD, GBP/USD"></div>
+          <div class="bmt-meta-item"><label>Batas Resiko/Trade</label><input type="text" id="bmtBatasResiko" placeholder="-5%"></div>
+          <div class="bmt-meta-item"><label>Target Profit Maks</label><input type="text" id="bmtTargetProfit" placeholder="+10%"></div>
+          <div class="bmt-meta-item"><label>Tanggal Mulai BMT</label><input type="date" id="bmtTanggalMulai"></div>
+          <div class="bmt-meta-item"><label>Tanggal Selesai BMT</label><input type="date" id="bmtTanggalSelesai"></div>
+          <div class="bmt-meta-item"><label>Batas Entry/Hari</label><input type="text" id="bmtBatasEntry" placeholder="1x"></div>
+          <div class="bmt-meta-item"><label>Leverage</label><input type="text" id="bmtLeverage" placeholder="1:2000"></div>
+          <div class="bmt-meta-item"><label>Sesi Trading</label><input type="text" id="bmtSesiTrading" placeholder="Asia, London, NY"></div>
+          <div class="bmt-meta-item"><label>RR yang Digunakan</label><input type="text" id="bmtRR" placeholder="1:1, 1:1.5, 1:2"></div>
+        </div>
+        <button id="btnSimpanMeta" style="width:100%;margin-top:8px;padding:8px;border-radius:20px;border:none;background:#00897b;color:white;font-weight:bold;cursor:pointer;">💾 Simpan Info Metode</button>
+      </div>
+      <div class="bmt-controls">
+        <button class="btn-tambah-baris" id="btnTambahBaris">➕ Tambah Baris</button>
+        <button class="btn-hapus-baris" id="btnHapusBaris">➖ Hapus Baris</button>
+        <button class="btn-simpan-bmt" id="btnSimpanBMT">💾 Simpan Tabel</button>
+      </div>
+      <div class="bmt-table-wrap">
+        <table class="bmt-table">
+          <thead>
+            <tr>
+              <th>NO</th>
+              <th>SELL/BUY</th>
+              <th>Profit/Loss</th>
+              <th>Pair</th>
+              <th>-/+%</th>
+              <th>RR</th>
+              <th>Lot</th>
+              <th>Tanggal</th>
+              <th>JAM</th>
+              <th>SESION</th>
+              <th>-/+%ACC</th>
+              <th>Alasan & Kesalahan</th>
+            </tr>
+          </thead>
+          <tbody id="bmtTableBody"></tbody>
+        </table>
+      </div>
+      <div class="bmt-wr-box">
+        <div class="bmt-wr-item"><div class="wr-val" id="wrTotal">0</div><div class="wr-lbl">Total Trade</div></div>
+        <div class="bmt-wr-item"><div class="wr-val" id="wrProfit">0</div><div class="wr-lbl">Profit</div></div>
+        <div class="bmt-wr-item"><div class="wr-val" id="wrLoss">0</div><div class="wr-lbl">Loss</div></div>
+        <div class="bmt-wr-item"><div class="wr-val" id="wrRate">0%</div><div class="wr-lbl">Win Rate</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 7 - DASHBOARD -->
+  <div id="page7" class="page">
+    <div class="card-full">
+      <h3 style="margin-bottom:0.8rem;">📈 Dashboard Statistik</h3>
+      <div class="dashboard-grid">
+        <div class="dash-card"><div class="dash-title">Total P/L</div><div class="dash-val" id="dashTotalPL">0.00%</div></div>
+        <div class="dash-card"><div class="dash-title">Win Rate</div><div class="dash-val neutral" id="dashWinRate">0.0%</div><div class="dash-sub" id="dashWinSub">0/0</div></div>
+        <div class="dash-card"><div class="dash-title">Best Trade</div><div class="dash-val profit" id="dashBest">+0.00%</div></div>
+        <div class="dash-card"><div class="dash-title">Worst Trade</div><div class="dash-val loss" id="dashWorst">-0.00%</div></div>
+        <div class="dash-card"><div class="dash-title">Total Trades</div><div class="dash-val neutral" id="dashTotal">0</div></div>
+        <div class="dash-card"><div class="dash-title">Total Loss</div><div class="dash-val loss" id="dashTotalLoss">0</div></div>
+      </div>
+      <div class="chart-mode-btns">
+        <button class="chart-mode-btn active" id="btnModeArea">🏔️ Area</button>
+        <button class="chart-mode-btn" id="btnModeLine">📈 Line</button>
+        <button class="chart-mode-btn" id="btnModePie">🥧 Pie</button>
+      </div>
+      <div class="chart-container"><canvas id="dashChart"></canvas></div>
+      <button class="btn-secondary" style="width:100%;border-radius:25px;padding:10px;" id="btnBackToBMT">← Kembali ke Tabel BMT</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="gear-nav" id="gearButton">⚙️</div>
+<div id="drawerOverlay" class="drawer-overlay">
+  <div id="drawer" class="drawer">
+    <div class="drawer-header"><span>⚙️</span> Lompat Halaman</div>
+    <div class="drawer-menu">
+      <button id="gotoPage1Drawer" class="drawer-btn">📄 Halaman Pertama</button>
+      <button id="gotoPage2Drawer" class="drawer-btn">📄 Halaman Kedua</button>
+      <button id="gotoPage3Drawer" class="drawer-btn">📄 Halaman Ketiga</button>
+      <button id="gotoPage4Drawer" class="drawer-btn">🧮 Kalkulator</button>
+      <button id="gotoPage5Drawer" class="drawer-btn">📰 News & Calendar</button>
+      <button id="gotoPage6Drawer" class="drawer-btn">📊 Tabel BMT</button>
+    </div>
+    <div class="close-drawer-hint">Klik di luar area ini untuk menutup</div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+  (function() {
+    const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
+    const page3 = document.getElementById('page3');
+    const page4 = document.getElementById('page4');
+    const page5 = document.getElementById('page5');
+    const page6 = document.getElementById('page6');
+    const page7 = document.getElementById('page7');
+    const page1Only = document.querySelectorAll('.page1-only');
+    const creditFooter = document.getElementById('creditFooter');
+    const rulzText = document.getElementById('rulzText');
+
+    const pairInput = document.getElementById('pairInput');
+    const entryWarning = document.getElementById('entryWarning');
+    const trendRadios = document.querySelectorAll('input[name="trendOption"]');
+    const tanggalEntry = document.getElementById('tanggalEntry');
+    const jamEntry = document.getElementById('jamEntry');
+    const checkTanggal = document.getElementById('checkTanggal');
+    const checkJam = document.getElementById('checkJam');
+    const catatanEntry = document.getElementById('catatanEntry');
+    const konfirmasiPills = document.getElementById('konfirmasiPills');
+    const metodeText = document.getElementById('metodeText');
+    const kondisiList = document.getElementById('kondisiList');
+    const btnTambahKondisi = document.getElementById('btnTambahKondisi');
+    const btnMasuk = document.getElementById('btnMasuk');
+    const saveAllDataBtn = document.getElementById('saveAllDataBtn');
+    const resetTradingBtn = document.getElementById('resetTradingBtn');
+    const saveAllDataPage3 = document.getElementById('saveAllDataPage3');
+    const resetTradingPage3 = document.getElementById('resetTradingPage3');
+    const wallpaperTrigger = document.getElementById('wallpaperTrigger');
+    const wallpaperInput = document.getElementById('wallpaperInput');
+    const aboutBtn = document.getElementById('aboutBtn');
+    const checkEntryBtn = document.getElementById('checkEntryBtn');
+    const entryResultMessage = document.getElementById('entryResultMessage');
+    const btnUp = document.getElementById('btnUp');
+    const btnDown = document.getElementById('btnDown');
+    const btnSideways = document.getElementById('btnSideways');
+
+    let selectedKonfirmasi = "";
+
+    // TREND
+    function updateTrendButtons() {
+      btnUp.classList.remove('selected-up');
+      btnDown.classList.remove('selected-down');
+      btnSideways.classList.remove('selected-sideways');
+      for (let r of trendRadios) {
+        if (r.checked) {
+          if (r.value === 'Up trend') btnUp.classList.add('selected-up');
+          else if (r.value === 'Down trend') btnDown.classList.add('selected-down');
+          else if (r.value === 'Sideways') btnSideways.classList.add('selected-sideways');
+        }
+      }
+    }
+    for (let r of trendRadios) r.addEventListener('change', function() { updateTrendButtons(); updateWarning(); });
+
+    // KONDISI
+    function getKondisiValues() {
+      return Array.from(kondisiList.querySelectorAll('input[type="text"]')).map(i => i.value.trim()).filter(v => v !== "");
+    }
+
+    function buatKondisiItem(value = "") {
+      const item = document.createElement('div');
+      item.className = 'kondisi-item';
+      item.innerHTML = `<input type="text" placeholder="Tulis kondisi..." value="${value}"><button class="btn-hapus-kondisi">✕</button>`;
+      item.querySelector('.btn-hapus-kondisi').addEventListener('click', function() {
+        item.style.transform = 'translateX(30px)'; item.style.opacity = '0'; item.style.transition = 'all 0.3s ease';
+        setTimeout(() => { item.remove(); renderKonfirmasiPills(); }, 300);
+      });
+      item.querySelector('input').addEventListener('input', renderKonfirmasiPills);
+      kondisiList.appendChild(item);
+    }
+
+    function renderKondisiList(list = []) {
+      kondisiList.innerHTML = "";
+      if (list.length === 0) { buatKondisiItem("Breakout resistance"); buatKondisiItem("Rebound support"); buatKondisiItem("Engulfing pattern"); }
+      else list.forEach(v => buatKondisiItem(v));
+    }
+
+    // PILLS
+    function renderKonfirmasiPills() {
+      const kondisi = getKondisiValues();
+      konfirmasiPills.innerHTML = "";
+      if (kondisi.length === 0) {
+        konfirmasiPills.innerHTML = '<div class="no-kondisi-msg">⚠️ Belum ada kondisi. Isi dulu di Halaman 3.</div>';
+        selectedKonfirmasi = ""; return;
+      }
+      kondisi.forEach(k => {
+        const pill = document.createElement('div');
+        pill.className = 'konfirmasi-pill';
+        if (selectedKonfirmasi === k) pill.classList.add('selected');
+        pill.innerHTML = `<span class="pill-text">${k}</span><span class="pill-check-icon">${selectedKonfirmasi === k ? '✓' : ''}</span>`;
+        pill.addEventListener('click', function() {
+          selectedKonfirmasi = (selectedKonfirmasi === k) ? "" : k;
+          renderKonfirmasiPills(); updateWarning();
+        });
+        konfirmasiPills.appendChild(pill);
+      });
+    }
+
+    function showWarning(msg) { entryWarning.innerText = msg; }
+    function isTrendFilled() { for (let r of trendRadios) if (r.checked) return true; return false; }
+
+    function updateWarning() {
+      const pair = pairInput.value.trim();
+      const kondisi = getKondisiValues();
+      const valid = selectedKonfirmasi !== "" && kondisi.includes(selectedKonfirmasi);
+      if (!pair) showWarning("⚠️ Isi pair forex.");
+      else if (!isTrendFilled()) showWarning("⚠️ Pilih trend dulu.");
+      else if (!selectedKonfirmasi) showWarning("✏️ Pilih konfirmasi entry.");
+      else if (!valid) showWarning("❌ Konfirmasi tidak valid.");
+      else showWarning("✅ Kondisi terpenuhi!");
+    }
+
+    function checkEntryReadiness() {
+      const pair = pairInput.value.trim();
+      const kondisi = getKondisiValues();
+      const valid = selectedKonfirmasi !== "" && kondisi.includes(selectedKonfirmasi);
+      let errors = [];
+      if (!pair) errors.push("Pair forex belum diisi");
+      if (!isTrendFilled()) errors.push("Trend belum dipilih");
+      if (!tanggalEntry.value) errors.push("Tanggal belum diisi");
+      else if (!checkTanggal.checked) errors.push("Tanggal belum dicentang");
+      if (!jamEntry.value) errors.push("Jam belum diisi");
+      else if (!checkJam.checked) errors.push("Jam belum dicentang");
+      if (!selectedKonfirmasi) errors.push("Konfirmasi entry belum dipilih");
+      else if (!valid) errors.push(`Konfirmasi "${selectedKonfirmasi}" tidak valid`);
+      if (errors.length > 0) {
+        entryResultMessage.innerText = "❌ KONFIRMASI TIDAK SESUAI, SEBAIKNYA JANGAN ENTRY:\n" + errors.join("\n");
+        entryResultMessage.style.display = "block"; entryResultMessage.style.background = "rgba(192,57,43,0.9)";
+      } else {
+        entryResultMessage.innerText = "✅ SEMUA SUDAH SIAP DAN BOLEH ENTRY!";
+        entryResultMessage.style.display = "block"; entryResultMessage.style.background = "rgba(0,128,0,0.8)";
+      }
+    }
+
+    function saveAllData() {
+      let trendVal = "";
+      for (let r of trendRadios) if (r.checked) { trendVal = r.value; break; }
+      const entryData = { pair: pairInput.value.trim(), trend: trendVal, tanggal: tanggalEntry.value, jam: jamEntry.value, checkTanggal: checkTanggal.checked, checkJam: checkJam.checked, konfirmasi: selectedKonfirmasi, catatan: catatanEntry.value.trim() };
+      const rulesData = { metode: metodeText.value.trim(), kondisiList: getKondisiValues() };
+      localStorage.setItem('tradingCeklisApp', JSON.stringify({ entry: entryData, rules: rulesData }));
+      alert("✅ Data tersimpan!");
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem('tradingCeklisApp');
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        if (data.rules) { metodeText.value = data.rules.metode || ""; renderKondisiList(data.rules.kondisiList || []); }
+        if (data.entry) {
+          pairInput.value = data.entry.pair || "";
+          for (let r of trendRadios) if (r.value === data.entry.trend) { r.checked = true; break; }
+          tanggalEntry.value = data.entry.tanggal || ""; jamEntry.value = data.entry.jam || "";
+          checkTanggal.checked = data.entry.checkTanggal || false; checkJam.checked = data.entry.checkJam || false;
+          selectedKonfirmasi = data.entry.konfirmasi || ""; catatanEntry.value = data.entry.catatan || "";
+        }
+        updateTrendButtons(); renderKonfirmasiPills(); updateWarning();
+      } catch(e) {}
+    }
+
+    function resetTrading() {
+      pairInput.value = "";
+      for (let r of trendRadios) r.checked = false;
+      updateTrendButtons(); tanggalEntry.value = ""; jamEntry.value = "";
+      checkTanggal.checked = false; checkJam.checked = false;
+      selectedKonfirmasi = ""; catatanEntry.value = "";
+      showWarning(""); renderKonfirmasiPills(); saveAllData();
+      alert("🔄 Trading baru dibuat. Data entry direset, aturan tetap.");
+    }
+
+    window.showPage = function(pageNumber) {
+      [page1,page2,page3,page4,page5,page6,page7].forEach(p => p.classList.remove('active'));
+      document.getElementById(`page${pageNumber}`).classList.add('active');
+      if (pageNumber === 1) {
+        page1Only.forEach(el => el.classList.remove('hide'));
+        creditFooter.classList.remove('hide');
+        if (rulzText) rulzText.style.right = '8px';
+      } else {
+        page1Only.forEach(el => el.classList.add('hide'));
+        creditFooter.classList.add('hide');
+        if (rulzText) rulzText.style.right = '48px';
+        if (pageNumber === 2) { renderKonfirmasiPills(); updateWarning(); }
+        if (pageNumber === 5) { renderSentiment(); }
+        if (pageNumber === 6) { renderBMTTable(); loadBMTMeta(); }
+        if (pageNumber === 7) { updateDashboard(); }
+      }
+      if (entryResultMessage) entryResultMessage.style.display = 'none';
+    };
+
+    function saveWallpaper(base64) { localStorage.setItem('userWallpaper', base64); document.body.style.backgroundImage = `url(${base64})`; document.body.style.backgroundSize = 'cover'; }
+    function loadWallpaper() {
+      const bg = localStorage.getItem('userWallpaper');
+      if (bg && bg !== 'null') { document.body.style.backgroundImage = `url(${bg})`; document.body.style.backgroundSize = 'cover'; }
+      else document.body.style.background = "linear-gradient(145deg, #b3e5fc 0%, #81d4fa 100%)";
+    }
+
+    btnMasuk.onclick = () => window.showPage(2);
+    saveAllDataBtn.onclick = saveAllData; saveAllDataPage3.onclick = saveAllData;
+    resetTradingBtn.onclick = resetTrading; resetTradingPage3.onclick = resetTrading;
+    aboutBtn.onclick = () => alert("📘 Nama Pencipta: Syahrul Saputra\nTujuan: Membantu trader konsisten dan tahu alasan entry.");
+    wallpaperTrigger.onclick = () => wallpaperInput.click();
+    wallpaperInput.onchange = (e) => { const file = e.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = ev => saveWallpaper(ev.target.result); reader.readAsDataURL(file); } };
+    checkEntryBtn.onclick = checkEntryReadiness;
+    btnTambahKondisi.addEventListener('click', function() { buatKondisiItem(""); renderKonfirmasiPills(); });
+    pairInput.oninput = updateWarning;
+    checkTanggal.addEventListener('change', updateWarning);
+    checkJam.addEventListener('change', updateWarning);
+    document.getElementById('btnToDashboard').addEventListener('click', () => window.showPage(7));
+    document.getElementById('btnBackToBMT').addEventListener('click', () => window.showPage(6));
+
+    // TF BUTTONS FOR FOREX WIDGET
+    document.querySelectorAll('.forex-tf-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.forex-tf-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const tf = this.dataset.tf;
+        const tfMap = { '1':'1H', '4':'4H', 'D':'1D', 'W':'1W' };
+        const iframe = document.getElementById('tvTickerWidget');
+        if (iframe) {
+          iframe.src = `https://www.tradingview.com/embed-widget/market-overview/?locale=en#%7B%22colorTheme%22%3A%22light%22%2C%22dateRange%22%3A%22${tfMap[tf]}%22%2C%22showChart%22%3Atrue%2C%22isTransparent%22%3Atrue%2C%22showSymbolLogo%22%3Atrue%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22400%22%2C%22tabs%22%3A%5B%7B%22title%22%3A%22Forex%22%2C%22symbols%22%3A%5B%7B%22s%22%3A%22FX%3AEURUSD%22%7D%2C%7B%22s%22%3A%22FX%3AGBPUSD%22%7D%2C%7B%22s%22%3A%22FX%3AUSDJPY%22%7D%2C%7B%22s%22%3A%22FX%3AGBPJPY%22%7D%2C%7B%22s%22%3A%22FX%3AUSDCAD%22%7D%2C%7B%22s%22%3A%22FX%3AEURAUD%22%7D%2C%7B%22s%22%3A%22FX%3AAUDUSD%22%7D%2C%7B%22s%22%3A%22FX%3AUSDCHF%22%7D%2C%7B%22s%22%3A%22FX%3AEURJPY%22%7D%2C%7B%22s%22%3A%22FX%3AAUDJPY%22%7D%5D%7D%5D%7D`;
+        }
+      });
+    });
+
+    loadWallpaper(); loadData();
+    if (!localStorage.getItem('tradingCeklisApp')) {
+      metodeText.value = "Price Action";
+      renderKondisiList(["Breakout resistance", "Rebound support", "Engulfing pattern"]);
+      renderKonfirmasiPills(); saveAllData();
+    }
+    window.showPage(1);
+  })();
+</script>
+  <script>
+  (function() {
+    // ===== SENTIMENT =====
+    const sentimentData = [
+      { pair: 'EURUSD', bull: 62, bear: 38 },
+      { pair: 'GBPUSD', bull: 41, bear: 59 },
+      { pair: 'USDJPY', bull: 34, bear: 66 },
+      { pair: 'USDCAD', bull: 21, bear: 79 },
+      { pair: 'AUDUSD', bull: 27, bear: 73 },
+      { pair: 'NZDUSD', bull: 74, bear: 26 },
+      { pair: 'USDCHF', bull: 71, bear: 29 },
+      { pair: 'XAUUSD', bull: 59, bear: 41 },
+      { pair: 'GBPJPY', bull: 45, bear: 55 },
+      { pair: 'EURJPY', bull: 38, bear: 62 },
+    ];
+
+    function renderSentiment() {
+      const container = document.getElementById('sentimentList');
+      if (!container) return;
+      container.innerHTML = '';
+      sentimentData.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'sentiment-item';
+        div.innerHTML = `
+          <div class="sentiment-pair">${item.pair}</div>
+          <div class="sentiment-row">
+            <span class="bull-pct">BULL ${item.bull}.00%</span>
+            <span class="bear-pct">BEAR ${item.bear}.00%</span>
+          </div>
+          <div class="sentiment-bar">
+            <div class="sentiment-bar-fill" style="width:${item.bull}%"></div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      const note = document.createElement('div');
+      note.style.cssText = 'font-size:0.65rem;color:#999;margin-top:8px;text-align:center;';
+      note.innerHTML = '* Data sentiment dari Myfxbook Community Outlook<br><button onclick="window.open(\'https://www.myfxbook.com/community/outlook\',\'_blank\')" style="margin-top:6px;padding:6px 14px;border-radius:16px;border:none;background:#1a6b3a;color:white;font-weight:bold;cursor:pointer;font-size:0.75rem;">🔗 Lihat Data Live di Myfxbook</button>';
+      container.appendChild(note);
+    }
+
+    window.renderSentiment = renderSentiment;
+
+    // ===== BMT META =====
+    function saveBMTMeta() {
+      const meta = {
+        namaMetode: document.getElementById('bmtNamaMetode').value,
+        modalAwal: document.getElementById('bmtModalAwal').value,
+        timeFrame: document.getElementById('bmtTimeFrame').value,
+        pairList: document.getElementById('bmtPairList').value,
+        batasResiko: document.getElementById('bmtBatasResiko').value,
+        targetProfit: document.getElementById('bmtTargetProfit').value,
+        tanggalMulai: document.getElementById('bmtTanggalMulai').value,
+        tanggalSelesai: document.getElementById('bmtTanggalSelesai').value,
+        batasEntry: document.getElementById('bmtBatasEntry').value,
+        leverage: document.getElementById('bmtLeverage').value,
+        sesiTrading: document.getElementById('bmtSesiTrading').value,
+        rr: document.getElementById('bmtRR').value,
+      };
+      localStorage.setItem('bmtMeta', JSON.stringify(meta));
+      alert('✅ Info metode tersimpan!');
+    }
+
+    function loadBMTMeta() {
+      const raw = localStorage.getItem('bmtMeta');
+      if (!raw) return;
+      try {
+        const meta = JSON.parse(raw);
+        document.getElementById('bmtNamaMetode').value = meta.namaMetode || '';
+        document.getElementById('bmtModalAwal').value = meta.modalAwal || '';
+        document.getElementById('bmtTimeFrame').value = meta.timeFrame || '';
+        document.getElementById('bmtPairList').value = meta.pairList || '';
+        document.getElementById('bmtBatasResiko').value = meta.batasResiko || '';
+        document.getElementById('bmtTargetProfit').value = meta.targetProfit || '';
+        document.getElementById('bmtTanggalMulai').value = meta.tanggalMulai || '';
+        document.getElementById('bmtTanggalSelesai').value = meta.tanggalSelesai || '';
+        document.getElementById('bmtBatasEntry').value = meta.batasEntry || '';
+        document.getElementById('bmtLeverage').value = meta.leverage || '';
+        document.getElementById('bmtSesiTrading').value = meta.sesiTrading || '';
+        document.getElementById('bmtRR').value = meta.rr || '';
+      } catch(e) {}
+    }
+
+    window.loadBMTMeta = loadBMTMeta;
+    document.getElementById('btnSimpanMeta').addEventListener('click', saveBMTMeta);
+
+    // ===== BMT TABLE =====
+    const MAX_ROWS = 125;
+    let bmtData = [];
+
+    function emptyRow(no) {
+      return { no, sellbuy:'', profitloss:'', pair:'', persen:'', rr:'', lot:'', tanggal:'', jam:'', sesion:'', persentacc:'', alasan:'' };
+    }
+
+    function loadBMTData() {
+      const raw = localStorage.getItem('bmtData');
+      if (raw) { try { bmtData = JSON.parse(raw); } catch(e) { bmtData = []; } }
+      if (bmtData.length === 0) { for (let i = 0; i < 5; i++) bmtData.push(emptyRow(i+1)); }
+    }
+
+    function createBMTRow(row, i) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="no-col">${i+1}</td>
+        <td><select>
+  <option value="" ${row.sellbuy===''?'selected':''}>-</option>
+  <option value="Buy" ${row.sellbuy==='Buy'?'selected':''}>Buy</option>
+  <option value="Sell" ${row.sellbuy==='Sell'?'selected':''}>Sell</option>
+  <option value="Pending Stop" ${row.sellbuy==='Pending Stop'?'selected':''}>Pending Stop</option>
+  <option value="Pending Limit" ${row.sellbuy==='Pending Limit'?'selected':''}>Pending Limit</option>
+  <option value="Tidak entry" ${row.sellbuy==='Tidak entry'?'selected':''}>Tidak entry</option>
+  <option value="Cut entry" ${row.sellbuy==='Cut entry'?'selected':''}>Cut entry</option>
+</select></td>
+        <td><select>
+          <option value="" ${row.profitloss===''?'selected':''}>-</option>
+          <option value="Profit" ${row.profitloss==='Profit'?'selected':''}>Profit</option>
+          <option value="Loss" ${row.profitloss==='Loss'?'selected':''}>Loss</option>
+        </select></td>
+        <td><input type="text" value="${row.pair||''}" placeholder="Pair"></td>
+        <td><input type="text" value="${row.persen||''}" placeholder="%"></td>
+        <td><input type="text" value="${row.rr||''}" placeholder="RR"></td>
+        <td><input type="text" value="${row.lot||''}" placeholder="Lot"></td>
+        <td><input type="date" value="${row.tanggal||''}"></td>
+        <td><input type="time" value="${row.jam||''}"></td>
+        <td><select>
+          <option value="" ${row.sesion===''?'selected':''}>-</option>
+          <option value="Asia" ${row.sesion==='Asia'?'selected':''}>Asia</option>
+          <option value="London" ${row.sesion==='London'?'selected':''}>London</option>
+          <option value="New York" ${row.sesion==='New York'?'selected':''}>New York</option>
+          <option value="Overlap" ${row.sesion==='Overlap'?'selected':''}>Overlap</option>
+        </select></td>
+        <td><input type="text" value="${row.persentacc||''}" placeholder="%ACC"></td>
+        <td class="alasan-col"><input type="text" value="${row.alasan||''}" placeholder="Tulis alasan & kesalahan..."></td>
+      `;
+      return tr;
+    }
+
+    function renderBMTTable() {
+      loadBMTData();
+      const tbody = document.getElementById('bmtTableBody');
+      tbody.innerHTML = '';
+      bmtData.forEach((row, i) => tbody.appendChild(createBMTRow(row, i)));
+      updateBMTStats();
+    }
+
+    window.renderBMTTable = renderBMTTable;
+
+    function getBMTDataFromTable() {
+      const rows = document.getElementById('bmtTableBody').querySelectorAll('tr');
+      let data = [];
+      rows.forEach((row, i) => {
+        const selects = row.querySelectorAll('select');
+        const inputs = row.querySelectorAll('input');
+        data.push({
+          no: i+1,
+          sellbuy: selects[0]?selects[0].value:'',
+          profitloss: selects[1]?selects[1].value:'',
+          pair: inputs[0]?inputs[0].value:'',
+          persen: inputs[1]?inputs[1].value:'',
+          rr: inputs[2]?inputs[2].value:'',
+          lot: inputs[3]?inputs[3].value:'',
+          tanggal: inputs[4]?inputs[4].value:'',
+          jam: inputs[5]?inputs[5].value:'',
+          sesion: selects[2]?selects[2].value:'',
+          persentacc: inputs[6]?inputs[6].value:'',
+          alasan: inputs[7]?inputs[7].value:''
+        });
+      });
+      return data;
+    }
+
+    function updateBMTStats() {
+      const data = getBMTDataFromTable();
+      let total = 0, profit = 0, loss = 0;
+      data.forEach(row => {
+        if (row.sellbuy !== '' && row.sellbuy !== 'Tidak entry') {
+          total++;
+          if (row.profitloss === 'Profit') profit++;
+          else if (row.profitloss === 'Loss') loss++;
+        }
+      });
+      const wr = total > 0 ? ((profit/total)*100).toFixed(1) : '0.0';
+      document.getElementById('wrTotal').textContent = total;
+      document.getElementById('wrProfit').textContent = profit;
+      document.getElementById('wrLoss').textContent = loss;
+      document.getElementById('wrRate').textContent = wr + '%';
+    }
+
+    function saveBMTData() {
+      bmtData = getBMTDataFromTable();
+      localStorage.setItem('bmtData', JSON.stringify(bmtData));
+      updateBMTStats();
+      alert('✅ Data BMT tersimpan!');
+    }
+
+    document.getElementById('btnTambahBaris').addEventListener('click', function() {
+      const tbody = document.getElementById('bmtTableBody');
+      if (tbody.rows.length >= MAX_ROWS) { alert(`⚠️ Maksimal ${MAX_ROWS} baris!`); return; }
+      const newIndex = tbody.rows.length;
+      tbody.appendChild(createBMTRow(emptyRow(newIndex+1), newIndex));
+      updateBMTStats();
+    });
+
+    document.getElementById('btnHapusBaris').addEventListener('click', function() {
+      const tbody = document.getElementById('bmtTableBody');
+      if (tbody.rows.length <= 1) { alert('⚠️ Minimal 1 baris!'); return; }
+      tbody.deleteRow(tbody.rows.length-1);
+      updateBMTStats();
+    });
+
+    document.getElementById('btnSimpanBMT').addEventListener('click', saveBMTData);
+    document.getElementById('bmtTableBody').addEventListener('change', updateBMTStats);
+
+  })();
+</script>
+  <script>
+  (function() {
+    // ===== DASHBOARD TERHUBUNG LANGSUNG KE BMT =====
+    let currentChartMode = 'area';
+    let dashChartInstance = null;
+
+    function getBMTStatsForDash() {
+      // Baca langsung dari tabel yang sedang tampil jika page6 aktif
+      const tbody = document.getElementById('bmtTableBody');
+      let data = [];
+
+      if (tbody && tbody.rows.length > 0) {
+        // Baca dari tabel langsung (tanpa perlu simpan dulu)
+        const rows = tbody.querySelectorAll('tr');
+        rows.forEach((row, i) => {
+          const selects = row.querySelectorAll('select');
+          const inputs = row.querySelectorAll('input');
+          data.push({
+            sellbuy: selects[0]?selects[0].value:'',
+            profitloss: selects[1]?selects[1].value:'',
+            persen: inputs[1]?inputs[1].value:'',
+          });
+        });
+      } else {
+        // Fallback: baca dari localStorage
+        const raw = localStorage.getItem('bmtData');
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            data = parsed.map(r => ({
+              sellbuy: r.sellbuy || '',
+              profitloss: r.profitloss || '',
+              persen: r.persen || '',
+            }));
+          } catch(e) { data = []; }
+        }
+      }
+
+      let total = 0, profit = 0, loss = 0;
+      let bestVal = 0, worstVal = 0;
+      let equityArr = [0];
+      let running = 0;
+
+      data.forEach(row => {
+        const sb = row.sellbuy || '';
+        const pl = row.profitloss || '';
+        const persenRaw = (row.persen || '0').toString()
+          .replace('%','').replace(',','.').replace('+','').trim();
+        const persen = parseFloat(persenRaw) || 0;
+        const absPersen = Math.abs(persen);
+
+        if (sb !== '' && sb !== 'Tidak entry' && pl !== '') {
+          total++;
+          if (pl === 'Profit') {
+            profit++;
+            running += absPersen;
+            if (absPersen > bestVal) bestVal = absPersen;
+          } else if (pl === 'Loss') {
+            loss++;
+            running -= absPersen;
+            if (absPersen > worstVal) worstVal = absPersen;
+          }
+          equityArr.push(parseFloat(running.toFixed(2)));
+        }
+      });
+
+      const wr = total > 0 ? ((profit/total)*100).toFixed(1) : '0.0';
+      return { total, profit, loss, wr, bestVal, worstVal, equityArr, running };
+    }
+
+    function updateDashboard() {
+      const stats = getBMTStatsForDash();
+
+      const plEl = document.getElementById('dashTotalPL');
+      plEl.textContent = (stats.running >= 0 ? '+' : '') + stats.running.toFixed(2) + '%';
+      plEl.className = 'dash-val ' + (stats.running >= 0 ? 'profit' : 'loss');
+
+      const wrEl = document.getElementById('dashWinRate');
+      wrEl.textContent = stats.wr + '%';
+      wrEl.className = 'dash-val ' + (parseFloat(stats.wr) >= 50 ? 'profit' : 'loss');
+
+      document.getElementById('dashWinSub').textContent = stats.profit + '/' + stats.total;
+
+      const bestEl = document.getElementById('dashBest');
+      bestEl.textContent = '+' + stats.bestVal.toFixed(2) + '%';
+
+      const worstEl = document.getElementById('dashWorst');
+      worstEl.textContent = '-' + stats.worstVal.toFixed(2) + '%';
+
+      document.getElementById('dashTotal').textContent = stats.total;
+      document.getElementById('dashTotalLoss').textContent = stats.loss;
+
+      renderChart(stats);
+    }
+
+    window.updateDashboard = updateDashboard;
+
+    function renderChart(stats) {
+      const canvas = document.getElementById('dashChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (dashChartInstance) { dashChartInstance.destroy(); dashChartInstance = null; }
+
+      const labels = stats.equityArr.map((_, i) => i === 0 ? 'Start' : '' + i);
+      const pointColors = stats.equityArr.map((v, i) => {
+        if (i === 0) return '#1565c0';
+        return v >= 0 ? '#2e7d32' : '#c62828';
+      });
+
+      if (currentChartMode === 'area') {
+        dashChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Equity (%)',
+              data: stats.equityArr,
+              borderColor: '#2e7d32',
+              backgroundColor: 'rgba(46,125,50,0.2)',
+              fill: true,
+              tension: 0.3,
+              pointBackgroundColor: pointColors,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: ctx => (ctx.parsed.y >= 0 ? '+' : '') + ctx.parsed.y.toFixed(2) + '%' } }
+            },
+            scales: {
+              y: { grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { callback: v => v + '%' } },
+              x: { grid: { display: false }, ticks: { font: { size: 9 }, maxTicksLimit: 10 } }
+            }
+          }
+        });
+      } else if (currentChartMode === 'line') {
+        dashChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Equity (%)',
+              data: stats.equityArr,
+              borderColor: '#1565c0',
+              backgroundColor: 'transparent',
+              fill: false,
+              tension: 0.3,
+              pointBackgroundColor: pointColors,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: ctx => (ctx.parsed.y >= 0 ? '+' : '') + ctx.parsed.y.toFixed(2) + '%' } }
+            },
+            scales: {
+              y: { grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { callback: v => v + '%' } },
+              x: { grid: { display: false }, ticks: { font: { size: 9 }, maxTicksLimit: 10 } }
+            }
+          }
+        });
+      } else if (currentChartMode === 'pie') {
+        dashChartInstance = new Chart(ctx, {
+          type: 'pie',
+          data: {
+            labels: ['Profit', 'Loss'],
+            datasets: [{
+              data: [stats.profit || 0, stats.loss || 0],
+              backgroundColor: ['#6abf69', '#e91e8c'],
+              borderColor: ['white', 'white'],
+              borderWidth: 3,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: true, position: 'bottom', labels: { font: { size: 11 }, padding: 12 } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => {
+                    const total = stats.profit + stats.loss;
+                    const pct = total > 0 ? ((ctx.parsed/total)*100).toFixed(1) : '0.0';
+                    return `${ctx.label}: ${ctx.parsed} trade (${pct}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // CHART MODE BUTTONS
+    document.getElementById('btnModeArea').addEventListener('click', function() {
+      currentChartMode = 'area';
+      document.querySelectorAll('.chart-mode-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      updateDashboard();
+    });
+
+    document.getElementById('btnModeLine').addEventListener('click', function() {
+      currentChartMode = 'line';
+      document.querySelectorAll('.chart-mode-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      updateDashboard();
+    });
+
+    document.getElementById('btnModePie').addEventListener('click', function() {
+      currentChartMode = 'pie';
+      document.querySelectorAll('.chart-mode-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      updateDashboard();
+    });
+
+  })();
+</script>
+  <script>
+  (function() {
+    // ===== GEAR & DRAWER =====
+    var gearBtn = document.getElementById('gearButton');
+    var drawerOverlay = document.getElementById('drawerOverlay');
+    var drawer = document.getElementById('drawer');
+    var page2 = document.getElementById('page2');
+    var page3 = document.getElementById('page3');
+    var page4 = document.getElementById('page4');
+    var page5 = document.getElementById('page5');
+    var page6 = document.getElementById('page6');
+    var page7 = document.getElementById('page7');
+
+    function updateGearVisibility() {
+      if (!gearBtn) return;
+      var active = [page2,page3,page4,page5,page6,page7].some(p => p && p.classList.contains('active'));
+      gearBtn.style.display = active ? 'flex' : 'none';
+    }
+
+    setInterval(updateGearVisibility, 300);
+    updateGearVisibility();
+
+    function openDrawer() {
+      if (drawerOverlay) drawerOverlay.classList.add('active');
+      if (drawer) drawer.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeDrawer() {
+      if (drawerOverlay) drawerOverlay.classList.remove('active');
+      if (drawer) drawer.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    if (gearBtn) gearBtn.addEventListener('click', function(e) { e.stopPropagation(); openDrawer(); });
+    if (drawerOverlay) drawerOverlay.addEventListener('click', function(e) { if (e.target === drawerOverlay) closeDrawer(); });
+    if (drawer) drawer.addEventListener('click', function(e) { e.stopPropagation(); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && drawerOverlay && drawerOverlay.classList.contains('active')) closeDrawer();
+    });
+
+    function drawerNav(pageNum) {
+      if (typeof window.showPage === 'function') window.showPage(pageNum);
+      closeDrawer();
+    }
+
+    document.getElementById('gotoPage1Drawer').addEventListener('click', () => drawerNav(1));
+    document.getElementById('gotoPage2Drawer').addEventListener('click', () => drawerNav(2));
+    document.getElementById('gotoPage3Drawer').addEventListener('click', () => drawerNav(3));
+    document.getElementById('gotoPage4Drawer').addEventListener('click', () => drawerNav(4));
+    document.getElementById('gotoPage5Drawer').addEventListener('click', () => drawerNav(5));
+    document.getElementById('gotoPage6Drawer').addEventListener('click', () => drawerNav(6));
+
+    // ===== KALKULATOR FOREX =====
+    const kalcPair = document.getElementById('kalcPair');
+    const kalcLot = document.getElementById('kalcLot');
+    const kalcEntry = document.getElementById('kalcEntry');
+    const kalcExit = document.getElementById('kalcExit');
+    const kalcKurs = document.getElementById('kalcKurs');
+    const btnHitung = document.getElementById('btnHitungKalc');
+    const btnReset = document.getElementById('btnResetKalc');
+    const resultBox = document.getElementById('kalcResultBox');
+    const resKalcPair = document.getElementById('resKalcPair');
+    const resKalcPip = document.getElementById('resKalcPip');
+    const resKalcIDR = document.getElementById('resKalcIDR');
+    const resKalcUSD = document.getElementById('resKalcUSD');
+    const resKalcStatus = document.getElementById('resKalcStatus');
+
+    function isJPYPair(pair) { return pair.includes('JPY'); }
+
+    function hitungPipValue(pair, lot) {
+      const contractSize = 100000;
+      const pipSize = isJPYPair(pair) ? 0.01 : 0.0001;
+      const exitPrice = parseFloat(kalcExit.value);
+      let pipValueUSD = 0;
+      if (['EURUSD','GBPUSD','AUDUSD','NZDUSD'].includes(pair)) {
+        pipValueUSD = lot * contractSize * pipSize;
+      } else {
+        pipValueUSD = (lot * contractSize * pipSize) / exitPrice;
+      }
+      return pipValueUSD;
+    }
+
+    function formatIDR(amount) {
+      return 'Rp ' + Math.abs(amount).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+    }
+    function formatUSD(amount) {
+      return (amount >= 0 ? '+' : '-') + '$' + Math.abs(amount).toFixed(2);
+    }
+
+    btnHitung.addEventListener('click', function() {
+      const pair = kalcPair.value;
+      const lot = parseFloat(kalcLot.value);
+      const entryPrice = parseFloat(kalcEntry.value);
+      const exitPrice = parseFloat(kalcExit.value);
+      const kurs = parseFloat(kalcKurs.value);
+
+      if (!lot || !entryPrice || !exitPrice || !kurs) {
+        alert('⚠️ Harap isi semua kolom dengan benar!');
+        return;
+      }
+
+      const pipSize = isJPYPair(pair) ? 0.01 : 0.0001;
+      const priceDiff = exitPrice - entryPrice;
+      const pipCount = priceDiff / pipSize;
+      const pipValueUSD = hitungPipValue(pair, lot);
+      const profitLossUSD = pipCount * pipValueUSD;
+      const profitLossIDR = profitLossUSD * kurs;
+
+      resKalcPair.textContent = pair;
+      resKalcPip.textContent = (pipCount >= 0 ? '+' : '') + pipCount.toFixed(1) + ' pip';
+      resKalcIDR.textContent = (profitLossIDR >= 0 ? '+' : '-') + formatIDR(profitLossIDR);
+      resKalcUSD.textContent = formatUSD(profitLossUSD);
+
+      if (profitLossUSD > 0) {
+        resKalcStatus.textContent = '✅ PROFIT';
+        resKalcStatus.className = 'kalc-sign-profit';
+        resultBox.style.background = 'rgba(0,100,0,0.82)';
+      } else if (profitLossUSD < 0) {
+        resKalcStatus.textContent = '❌ LOSS';
+        resKalcStatus.className = 'kalc-sign-loss';
+        resultBox.style.background = 'rgba(150,20,20,0.82)';
+      } else {
+        resKalcStatus.textContent = '➖ BREAKEVEN';
+        resKalcStatus.className = '';
+        resultBox.style.background = 'rgba(0,0,0,0.75)';
+      }
+      resultBox.classList.add('show');
+    });
+
+    btnReset.addEventListener('click', function() {
+      kalcLot.value = '';
+      kalcEntry.value = '';
+      kalcExit.value = '';
+      kalcKurs.value = localStorage.getItem('kalcKurs') || '16200';
+      resultBox.classList.remove('show');
+    });
+
+    kalcKurs.addEventListener('input', function() {
+      localStorage.setItem('kalcKurs', kalcKurs.value);
+    });
+    const savedKurs = localStorage.getItem('kalcKurs');
+    if (savedKurs) kalcKurs.value = savedKurs;
+
+  })();
+</script>
+</body>
+</html>
